@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Will You Be My Valentine? 💖</title>
+
+<style>
+/* =========================================
+   GLOBAL STYLING
+========================================= */
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Comic Sans MS', cursive, sans-serif;
+}
+
+body{
+  min-height:100vh;
+  overflow:hidden;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  /* animated gradient */
+  background:linear-gradient(135deg,#ffd6e0,#ffe6f2,#fff0f6,#ffd6e0);
+  background-size:400% 400%;
+  animation:gradientShift 15s ease infinite;
+}
+
+@keyframes gradientShift{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* floating hearts background */
+.heart{
+  position:absolute;
+  font-size:22px;
+  animation:float 8s linear infinite;
+  opacity:.7;
+  pointer-events:none;
+  filter:drop-shadow(0 2px 4px rgba(255,77,109,.3));
+}
+
+@keyframes float{
+  from{
+    transform:translateY(100vh) rotate(0deg);
+    opacity:0;
+  }
+  10%{opacity:.7}
+  90%{opacity:.7}
+  to{
+    transform:translateY(-10vh) rotate(360deg);
+    opacity:0;
+  }
+}
+
+/* =========================================
+   CARD
+========================================= */
+
+.card{
+  background:white;
+  padding:40px 50px;
+  border-radius:30px;
+  text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,.15);
+  position:relative;
+  z-index:10;
+  max-width:90vw;
+  animation:cardEntry 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes cardEntry{
+  from{
+    transform:scale(0.5) translateY(-50px);
+    opacity:0;
+  }
+  to{
+    transform:scale(1) translateY(0);
+    opacity:1;
+  }
+}
+
+h1{
+  color:#ff4d6d;
+  font-size:clamp(24px, 5vw, 38px);
+  margin-bottom:25px;
+  text-shadow:2px 2px 4px rgba(255,77,109,.2);
+  animation:titleBounce 2s ease-in-out infinite;
+}
+
+@keyframes titleBounce{
+  0%, 100%{transform:translateY(0)}
+  50%{transform:translateY(-5px)}
+}
+
+/* cute cat gif */
+.main-cat{
+  width:clamp(150px, 40vw, 200px);
+  border-radius:20px;
+  margin-bottom:25px;
+  box-shadow:0 8px 20px rgba(0,0,0,.1);
+  transition:transform .3s;
+}
+
+.main-cat:hover{
+  transform:scale(1.05) rotate(2deg);
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.buttons{
+  position:relative;
+  height:120px;
+  margin-top:20px;
+}
+
+button{
+  padding:15px 35px;
+  font-size:clamp(16px, 3vw, 20px);
+  border:none;
+  border-radius:40px;
+  cursor:pointer;
+  transition:all .25s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  position:absolute;
+  font-weight:bold;
+  box-shadow:0 4px 15px rgba(0,0,0,.2);
+}
+
+#yes{
+  left:50%;
+  transform:translateX(-180%);
+  background:#ff4d6d;
+  color:white;
+  animation:pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse{
+  0%, 100%{
+    box-shadow:0 4px 15px rgba(255,77,109,.4);
+  }
+  50%{
+    box-shadow:0 4px 30px rgba(255,77,109,.8),
+               0 0 20px rgba(255,77,109,.6);
+  }
+}
+
+#no{
+  right:50%;
+  transform:translateX(180%);
+  background:#aaa;
+  color:white;
+  transition:all .3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+button:hover{
+  transform:scale(1.1);
+}
+
+#yes:hover{
+  background:#ff1744;
+  transform:scale(1.15);
+}
+
+#no:hover{
+  background:#999;
+}
+
+button:active{
+  transform:scale(0.95);
+}
+
+/* =========================================
+   MESSAGE AFTER YES
+========================================= */
+
+#message{
+  display:none;
+  font-size:clamp(18px, 4vw, 26px);
+  color:#ff4d6d;
+  margin-top:25px;
+  animation:pop .6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  font-weight:bold;
+  text-shadow:1px 1px 2px rgba(255,77,109,.2);
+}
+
+@keyframes pop{
+  0%{
+    transform:scale(0) rotate(-180deg);
+    opacity:0;
+  }
+  100%{
+    transform:scale(1) rotate(0deg);
+    opacity:1;
+  }
+}
+
+/* =========================================
+   CAT POPUP (when NO)
+========================================= */
+
+#catPopup{
+  position:fixed;
+  bottom:25px;
+  left:50%;
+  transform:translateX(-50%) scale(0);
+  background:white;
+  padding:20px;
+  border-radius:20px;
+  display:none;
+  text-align:center;
+  box-shadow:0 10px 40px rgba(0,0,0,.3);
+  z-index:50;
+  max-width:90vw;
+  animation:popupEntry .4s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+}
+
+#catPopup.show{
+  display:block;
+}
+
+@keyframes popupEntry{
+  to{transform:translateX(-50%) scale(1)}
+}
+
+#catPopup img{
+  width:clamp(120px, 30vw, 180px);
+  border-radius:15px;
+  margin-bottom:10px;
+  box-shadow:0 4px 15px rgba(0,0,0,.2);
+}
+
+#catPopup p{
+  font-size:clamp(14px, 3vw, 18px);
+  color:#ff4d6d;
+  font-weight:bold;
+}
+
+/* =========================================
+   CONFETTI
+========================================= */
+
+.confetti{
+  position:fixed;
+  width:10px;
+  height:10px;
+  top:-10px;
+  animation:fall 4s linear forwards;
+  pointer-events:none;
+  z-index:100;
+}
+
+.confetti.circle{
+  border-radius:50%;
+}
+
+.confetti.square{
+  border-radius:0;
+}
+
+.confetti.heart:before{
+  content:"💗";
+  font-size:12px;
+}
+
+@keyframes fall{
+  to{
+    transform:translateY(110vh) rotate(720deg);
+    opacity:0;
+  }
+}
+
+/* =========================================
+   SOUND TOGGLE
+========================================= */
+
+#soundToggle{
+  position:fixed;
+  top:20px;
+  right:20px;
+  background:white;
+  border:none;
+  padding:12px 18px;
+  border-radius:50px;
+  cursor:pointer;
+  font-size:20px;
+  box-shadow:0 4px 15px rgba(0,0,0,.2);
+  transition:all .3s;
+  z-index:1000;
+}
+
+#soundToggle:hover{
+  transform:scale(1.1);
+  box-shadow:0 6px 20px rgba(0,0,0,.3);
+}
+
+/* =========================================
+   ATTEMPTS COUNTER
+========================================= */
+
+#attempts{
+  margin-top:15px;
+  font-size:14px;
+  color:#ff4d6d;
+  opacity:0;
+  transition:opacity .3s;
+}
+
+#attempts.show{
+  opacity:1;
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width:600px){
+  .card{
+    padding:30px 25px;
+  }
+  
+  .buttons{
+    height:100px;
+  }
+  
+  #yes{
+    transform:translateX(-120%);
+  }
+  
+  #no{
+    transform:translateX(120%);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Sound Toggle -->
+<button id="soundToggle" title="Toggle sound">🔊</button>
+
+<!-- Floating hearts -->
+<div id="hearts"></div>
+
+<!-- CARD -->
+<div class="card">
+
+  <h1>Will You Be My Valentine? 💖</h1>
+
+  <img class="main-cat" src="https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif" alt="Cute cat">
+
+  <div class="buttons">
+    <button id="yes">Yes 💕</button>
+    <button id="no">No 😼</button>
+  </div>
+
+  <div id="message">
+    Yaaayyy!! You just made me the happiest person ever 🥺💘
+  </div>
+  
+  <div id="attempts"></div>
+
+</div>
+
+<!-- CAT POPUP -->
+<div id="catPopup">
+  <img id="catImg" alt="Sad cat">
+  <p id="catText"></p>
+</div>
+
+<script>
+/* =========================================
+   SOUND SYSTEM
+========================================= */
+
+let soundEnabled = true;
+const soundToggle = document.getElementById("soundToggle");
+
+soundToggle.onclick = () => {
+  soundEnabled = !soundEnabled;
+  soundToggle.innerText = soundEnabled ? "🔊" : "🔇";
+};
+
+function playSound(type){
+  if(!soundEnabled) return;
+  
+  const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  const oscillator = audioContext.createOscillator();
+  const gainNode = audioContext.createGain();
+  
+  oscillator.connect(gainNode);
+  gainNode.connect(audioContext.destination);
+  
+  if(type === "no"){
+    oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.1);
+  } else if(type === "yes"){
+    oscillator.frequency.setValueAtTime(523, audioContext.currentTime);
+    oscillator.frequency.setValueAtTime(659, audioContext.currentTime + 0.1);
+    oscillator.frequency.setValueAtTime(784, audioContext.currentTime + 0.2);
+  }
+  
+  gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+  gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+  
+  oscillator.start(audioContext.currentTime);
+  oscillator.stop(audioContext.currentTime + 0.3);
+}
+
+/* =========================================
+   FLOATING HEARTS
+========================================= */
+
+const heartContainer = document.getElementById("hearts");
+
+function createHeart(){
+  const h = document.createElement("div");
+  h.className="heart";
+  h.innerText="💗";
+  h.style.left=Math.random()*100+"vw";
+  h.style.animationDuration=4+Math.random()*6+"s";
+  h.style.fontSize=(14+Math.random()*26)+"px";
+  h.style.animationDelay=Math.random()*2+"s";
+  heartContainer.appendChild(h);
+  
+  setTimeout(()=>h.remove(),10000);
+}
+
+// Initial hearts
+for(let i=0;i<40;i++){
+  createHeart();
+}
+
+// Keep adding hearts
+setInterval(createHeart, 300);
+
+/* =========================================
+   BUTTON LOGIC
+========================================= */
+
+const yes = document.getElementById("yes");
+const no = document.getElementById("no");
+const message = document.getElementById("message");
+const attemptsDiv = document.getElementById("attempts");
+
+let yesSize = 1;
+let noAttempts = 0;
+
+yes.onclick = () => {
+  playSound("yes");
+  message.style.display="block";
+  no.style.display="none";
+  yes.style.position="relative";
+  yes.style.left="0";
+  yes.style.transform="translateX(0) scale(1.2)";
+  startConfetti();
+  
+  // Hide attempts counter
+  attemptsDiv.style.opacity="0";
+};
+
+no.onmouseover = () => {
+  moveNo();
+  growYes();
+  updateAttempts();
+};
+
+no.onclick = (e) => {
+  e.preventDefault();
+  moveNo();
+  showCat();
+  playSound("no");
+  updateAttempts();
+};
+
+function moveNo(){
+  const card = document.querySelector(".card");
+  const cardRect = card.getBoundingClientRect();
+  const buttonWidth = no.offsetWidth;
+  const buttonHeight = no.offsetHeight;
+  
+  // Keep button within card bounds
+  const maxX = cardRect.width - buttonWidth - 40;
+  const maxY = 80;
+  
+  const newX = Math.random() * maxX;
+  const newY = Math.random() * maxY;
+  
+  no.style.left = newX + "px";
+  no.style.top = newY + "px";
+  no.style.transform = `rotate(${Math.random()*360}deg)`;
+  
+  // Random shake
+  setTimeout(()=>{
+    no.style.transform = "rotate(0deg)";
+  }, 300);
+}
+
+function growYes(){
+  yesSize += .15;
+  const maxSize = 2.5;
+  yesSize = Math.min(yesSize, maxSize);
+  yes.style.transform=`translateX(-180%) scale(${yesSize})`;
+}
+
+function updateAttempts(){
+  noAttempts++;
+  attemptsDiv.innerText = `"No" attempts: ${noAttempts} 😿`;
+  attemptsDiv.classList.add("show");
+}
+
+/* =========================================
+   CAT POPUP SYSTEM
+========================================= */
+
+const catPopup = document.getElementById("catPopup");
+const catImg = document.getElementById("catImg");
+const catText = document.getElementById("catText");
+
+const cats = [
+"https://cataas.com/cat/cute",
+"https://cataas.com/cat/sad",
+"https://cataas.com/cat/love",
+"https://cataas.com/cat/cry",
+"https://cataas.com/cat/cute/says/Please?"
+];
+
+const msgs = [
+"No? The kitty is sad 😿",
+"Please don't break my heart 🥺",
+"Look at this face… still no??",
+"Kitty believes in us ❤️",
+"Say yes hooman 👉👈",
+"The Yes button is getting bigger 👀",
+"Pretty please? 🥺",
+"You're making the kitty cry 😭"
+];
+
+let catIndex=0;
+
+function showCat(){
+  catImg.src = cats[catIndex%cats.length]+"?t="+Date.now();
+  catText.innerText = msgs[catIndex%msgs.length];
+  catIndex++;
+
+  catPopup.classList.add("show");
+  catPopup.style.animation="popupEntry .4s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards";
+
+  setTimeout(()=>{
+    catPopup.style.animation="popupEntry .3s cubic-bezier(0.68, -0.55, 0.265, 1.55) reverse forwards";
+    setTimeout(()=>{
+      catPopup.classList.remove("show");
+    },300);
+  },2500);
+}
+
+/* =========================================
+   CONFETTI
+========================================= */
+
+function startConfetti(){
+  const shapes = ["circle", "square", "heart"];
+  const colors = [
+    "#ff4d6d", "#ff6b9d", "#ffa8c5", "#ffcce0",
+    "#c9184a", "#ff758f", "#ffc2d1", "#ffe5ec"
+  ];
+  
+  for(let i=0;i<150;i++){
+    setTimeout(()=>{
+      const c=document.createElement("div");
+      const shape = shapes[Math.floor(Math.random()*shapes.length)];
+      c.className=`confetti ${shape}`;
+      
+      c.style.left=Math.random()*100+"vw";
+      c.style.background=colors[Math.floor(Math.random()*colors.length)];
+      c.style.animationDuration=2+Math.random()*3+"s";
+      c.style.animationDelay=Math.random()*0.5+"s";
+      
+      // Random size
+      const size = 6 + Math.random()*8;
+      c.style.width=size+"px";
+      c.style.height=size+"px";
+      
+      document.body.appendChild(c);
+      
+      setTimeout(()=>c.remove(),5000);
+    }, i*20);
+  }
+}
+
+/* =========================================
+   PREVENT CONTEXT MENU ON BUTTONS
+========================================= */
+
+yes.oncontextmenu = (e) => e.preventDefault();
+no.oncontextmenu = (e) => e.preventDefault();
+
+</script>
+
+</body>
+</html>
